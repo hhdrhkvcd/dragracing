@@ -18,7 +18,8 @@ final class RaceScreen extends Base3DScreen {
     private final float finishDistance;
     private final boolean careerRace;
     private final int careerEventIndex;
-    private int cameraMode = 0;
+    // The supplied gameplay video uses the low side-on drag-strip camera.
+    private int cameraMode = 2;
     private boolean gas, brake, clutch, nitro;
     private boolean started, finished, resultPaid;
     private boolean won;
@@ -44,6 +45,7 @@ final class RaceScreen extends Base3DScreen {
         player.setGearRatios(game.profile.gearRatios);
         player.setFinalDrive(game.profile.finalDrive());
         player.setEngineMultiplier(game.profile.engineMultiplier() * game.profile.turboMultiplier());
+        player.setInductionProfile(game.profile.turboStage(), game.profile.hasSupercharger());
         player.setGripMultiplier(game.profile.gripMultiplier());
         player.setGearboxMultiplier(game.profile.gearboxMultiplier());
         player.setMassMultiplier(game.profile.massMultiplier());
@@ -242,46 +244,46 @@ final class RaceScreen extends Base3DScreen {
         button(780, 22, 170, 115, new Color(.13f, .17f, .24f, 1));
 
         beginText();
-        text("STREET DRAG  /  " + (int)finishDistance + " M", 34, 685, 1.55f, Color.WHITE);
-        text(careerRace ? "CAREER EVENT " + (careerEventIndex + 1) : "QUICK RACE",
+        text("УЛИЧНЫЕ ГОНКИ  /  " + (int)finishDistance + " М", 34, 685, 1.55f, Color.WHITE);
+        text(careerRace ? "КАРЬЕРА · ЭТАП " + (careerEventIndex + 1) : "БЫСТРЫЙ ЗАЕЗД",
              34, 650, .90f, Color.YELLOW);
-        text("YOU: " + playerSpec.name, 34, 620, .90f, Color.CYAN);
-        text("RIVAL: " + rivalSpec.name, 970, 650, .88f, Color.ORANGE);
-        text("$ " + game.profile.money, 1080, 685, 1f, Color.GREEN);
-        text("TIME  " + String.format("%.2f", raceElapsed) + " S", 520, 650, 1.02f, Color.WHITE);
+        text("ТЫ: " + playerSpec.name, 34, 620, .90f, Color.CYAN);
+        text("СОПЕРНИК: " + rivalSpec.name, 970, 650, .88f, Color.ORANGE);
+        text("₽ " + game.profile.money, 1080, 685, 1f, Color.GREEN);
+        text("ВРЕМЯ  " + String.format("%.2f", raceElapsed) + " С", 520, 650, 1.02f, Color.WHITE);
         float bestTime = game.profile.bestTime();
-        text("BEST  " + (bestTime > 0f ? String.format("%.2f S", bestTime) : "--"),
+        text("РЕКОРД  " + (bestTime > 0f ? String.format("%.2f С", bestTime) : "--"),
              520, 620, .86f, Color.YELLOW);
-        text("SPEED  " + (int)player.getSpeedKmh() + " KM/H", 38, 575, 1.2f, Color.WHITE);
-        text("RPM  " + (int)player.getRpm(), 455, 550, 1.05f, Color.WHITE);
-        text("GEAR  " + player.getGear(), 890, 575, 1.1f, Color.WHITE);
-        text("MODE [M]  " + (game.profile.isAutomatic() ? "AUTO" : "MANUAL"),
+        text("СКОРОСТЬ  " + (int)player.getSpeedKmh() + " КМ/Ч", 38, 575, 1.2f, Color.WHITE);
+        text("ОБ/МИН  " + (int)player.getRpm(), 455, 550, 1.05f, Color.WHITE);
+        text("ПЕРЕДАЧА  " + player.getGear(), 890, 575, 1.1f, Color.WHITE);
+        text("РЕЖИМ [M]  " + (game.profile.isAutomatic() ? "АВТО" : "РУЧНОЙ"),
             1035, 515, .82f, Color.YELLOW);
-        text("DIST  " + (int)player.getDistance() + " / " + (int)finishDistance + " M",
+        text("ДИСТ.  " + (int)player.getDistance() + " / " + (int)finishDistance + " М",
              890, 545, .9f, Color.LIGHT_GRAY);
-        text("CAMERA  [C]", 1050, 575, .92f, Color.CYAN);
-        String[] cameraNames = {"CHASE", "HOOD", "SIDE", "WIDE"};
-        text("VIEW: " + cameraNames[cameraMode], 1050, 545, .92f, Color.WHITE);
-        text("BRAKE", 65, 80, 1f, Color.WHITE);
-        text("NITRO " + (int)player.getNitro() + "%", 245, 80, .95f, Color.WHITE);
-        text("CLUTCH", 430, 80, .95f, Color.WHITE);
-        text("DOWN", 635, 80, .95f, Color.WHITE);
-        text("UP", 840, 80, .95f, Color.WHITE);
-        text("GAS", 1080, 80, 1.25f, Color.WHITE);
+        text("КАМЕРА  [C]", 1050, 575, .92f, Color.CYAN);
+        String[] cameraNames = {"СЗАДИ", "КАПОТ", "СБОКУ", "ДАЛЬНЯЯ"};
+        text("ВИД: " + cameraNames[cameraMode], 1050, 545, .92f, Color.WHITE);
+        text("ТОРМОЗ", 65, 80, 1f, Color.WHITE);
+        text("НИТРО " + (int)player.getNitro() + "%", 245, 80, .95f, Color.WHITE);
+        text("СЦЕПЛЕНИЕ", 415, 80, .95f, Color.WHITE);
+        text("НИЖЕ", 635, 80, .95f, Color.WHITE);
+        text("ВЫШЕ", 830, 80, .95f, Color.WHITE);
+        text("ГАЗ", 1080, 80, 1.25f, Color.WHITE);
         if (!started && !finished) text(String.valueOf(Math.max(1, (int)Math.ceil(countdown))),
             620, 410, 4f, Color.YELLOW);
-        if (started && !finished) text("RACE LIVE", 565, 470, .9f, Color.GREEN);
+        if (started && !finished) text("ЗАЕЗД ИДЁТ", 565, 470, .9f, Color.GREEN);
         if (finished) {
-            text(won ? "YOU WIN!" : "YOU LOSE!", 500, 455, 2.8f, won ? Color.GREEN : Color.RED);
-            text(won ? (careerRace ? "CAREER PRIZE: $" + (35000 + careerEventIndex * 5000) : "REWARD: $25 000")
-                : (careerRace ? "RETRY PRIZE: $6 000" : "REWARD: $5 000"),
+            text(won ? "ПОБЕДА!" : "ПОРАЖЕНИЕ", 500, 455, 2.8f, won ? Color.GREEN : Color.RED);
+            text(won ? (careerRace ? "НАГРАДА: ₽" + (35000 + careerEventIndex * 5000) : "НАГРАДА: ₽25 000")
+                : (careerRace ? "ЗА УЧАСТИЕ: ₽6 000" : "НАГРАДА: ₽5 000"),
                 505, 415, 1.05f, Color.WHITE);
-            text(careerRace ? "TAP LEFT: CAREER MAP  /  ENTER: REPLAY"
-                : "TAP LEFT: MENU  /  ENTER: REPLAY", 395, 180, .95f, Color.YELLOW);
+            text(careerRace ? "СЛЕВА: КАРЬЕРА  /  ENTER: ПОВТОРИТЬ"
+                : "СЛЕВА: МЕНЮ  /  ENTER: ПОВТОРИТЬ", 395, 180, .95f, Color.YELLOW);
         }
         text(game.profile.isAutomatic()
-            ? "AUTO SHIFT ON   M: MANUAL   N: NITRO   C: CAMERA"
-            : "SPACE: GAS   UP: SHIFT   Z: DOWN   M: AUTO   N: NITRO   C: CAMERA",
+            ? "АВТОПЕРЕКЛЮЧЕНИЕ   M: РУЧНОЙ   N: НИТРО   C: КАМЕРА"
+            : "ПРОБЕЛ: ГАЗ   ↑: ПЕРЕДАЧА   Z: ВНИЗ   M: АВТО   N: НИТРО",
             320, 178, .74f, Color.LIGHT_GRAY);
         endText();
     }

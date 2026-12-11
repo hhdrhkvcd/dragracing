@@ -132,6 +132,27 @@ public final class PbrVehicleFleetRenderer implements Disposable {
 
     private String resolveModelFile(String id) {
         switch (id) {
+            case "audi_rs2": return "boxy-off-roader.glb";
+            case "audi_80": return "sport-sedan.glb";
+            case "bmw_m5_touring_g99": return "boxy-off-roader.glb";
+            case "audi_rs6_c7": return "boxy-off-roader.glb";
+            case "audi_rs6_c8": return "executive-sedan.glb";
+            case "amg_e63_w212": return "luxury-limousine.glb";
+            case "amg_e63_w213": return "luxury-limousine.glb";
+            case "amg_e63_s_estate_w213": return "boxy-off-roader.glb";
+            case "bmw_m3_touring_g81": return "executive-sedan.glb";
+            case "audi_rs4_avant": return "boxy-off-roader.glb";
+            case "subaru_22b": return "hot-hatchback.glb";
+            case "subaru_wrx_fox": return "sport-sedan.glb";
+            case "ford_focus_rs": return "hot-hatchback.glb";
+            case "porsche_911_gt3_rs": return "rear-engine-sports-coupe.glb";
+            case "bmw_m4_gt3": return "muscle-coupe.glb";
+            case "supra_mk4": return "grand-tourer.glb";
+            case "amg_c63_w204": return "executive-sedan.glb";
+            case "kia_rio": return "executive-sedan.glb";
+            case "solaris": return "sport-sedan.glb";
+            case "camry": return "luxury-limousine.glb";
+            case "gti": return "hot-hatchback.glb";
             case "audi_rs6": return "sport-sedan.glb";
             case "bmw_m3": return "executive-sedan.glb";
             case "amg_e63": return "luxury-limousine.glb";
@@ -144,7 +165,8 @@ public final class PbrVehicleFleetRenderer implements Disposable {
             case "silvia_s15": return "muscle-coupe.glb";
             case "bmw_m5": return "executive-sedan.glb";
             case "stagea": return "boxy-off-roader.glb";
-            case "audi_rs7": return "electric-fastback.glb";
+            case "audi_rs7_c7": return "sport-sedan.glb";
+            case "audi_rs7_c8": return "electric-fastback.glb";
             case "amg_gtr": return "mid-engine-supercar.glb";
             case "luxury_suv": return "luxury-suv.glb";
             case "retro_city": return "retro-city-car.glb";

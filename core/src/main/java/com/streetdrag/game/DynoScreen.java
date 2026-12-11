@@ -28,6 +28,7 @@ final class DynoScreen extends Base3DScreen {
         spec = game.profile.car();
         dyno = spec.newPhysics();
         dyno.setEngineMultiplier(game.profile.engineMultiplier() * game.profile.turboMultiplier());
+        dyno.setInductionProfile(game.profile.turboStage(), game.profile.hasSupercharger());
         pbr = new PbrVehicleFleetRenderer(camera, spec);
         fallback = pbr.hasModel(spec) ? null : new VehicleModel(spec);
         if (fallback != null) fallback.setTransform(0f, 0f, 0f, 0f);
@@ -132,25 +133,25 @@ final class DynoScreen extends Base3DScreen {
             : new Color(.08f, .17f, .28f, 1f));
 
         beginText();
-        text("CHASSIS DYNO", 42, 675, 1.85f, Color.WHITE);
+        text("ДИНОСТЕНД", 42, 675, 1.85f, Color.WHITE);
         text(spec.name, 45, 630, 1.05f, Color.CYAN);
-        text("ENGINE UPGRADES INCLUDED", 45, 595, .80f, Color.LIGHT_GRAY);
-        text("RPM", 855, 600, .82f, Color.LIGHT_GRAY);
+        text("С УЧЁТОМ УЛУЧШЕНИЙ ДВИГАТЕЛЯ", 45, 595, .80f, Color.LIGHT_GRAY);
+        text("ОБ/МИН", 855, 600, .82f, Color.LIGHT_GRAY);
         text(String.valueOf((int)rpm), 855, 550, 2.0f, Color.WHITE);
-        text("HORSEPOWER", 855, 505, .82f, Color.LIGHT_GRAY);
-        text(String.format("%.1f HP", measuredHp), 855, 465, 1.65f, Color.GREEN);
-        text("TORQUE", 855, 420, .82f, Color.LIGHT_GRAY);
-        text(String.format("%.1f NM", measuredTorque), 855, 380, 1.35f, Color.CYAN);
-        text("POWER CURVE  /  SIMULATED ENGINE OUTPUT", 95, 535, .88f, Color.YELLOW);
+        text("МОЩНОСТЬ", 855, 505, .82f, Color.LIGHT_GRAY);
+        text(String.format("%.1f Л.С.", measuredHp), 855, 465, 1.65f, Color.GREEN);
+        text("КРУТЯЩИЙ МОМЕНТ", 855, 420, .82f, Color.LIGHT_GRAY);
+        text(String.format("%.1f Н·М", measuredTorque), 855, 380, 1.35f, Color.CYAN);
+        text("МОЩНОСТЬ  /  ХАРАКТЕРИСТИКА ДВИГАТЕЛЯ", 95, 535, .88f, Color.YELLOW);
         for (int i = 0; i < SAMPLE_RPMS.length; i++) {
             text(String.valueOf((int)(SAMPLE_RPMS[i] / 1000f)) + "k",
                  115f + i * 94f, 225f, .72f, Color.LIGHT_GRAY);
         }
-        text(running ? "PULL IN PROGRESS..." : "TAP A BAR TO INSPECT RPM",
+        text(running ? "ЗАМЕР ИДЁТ..." : "НАЖМИ НА СТОЛБЕЦ ДЛЯ ВЫБОРА ОБОРОТОВ",
              855, 285, .82f, running ? Color.GREEN : Color.LIGHT_GRAY);
-        text("BACK TO TUNING", 48, 72, 1.0f, Color.WHITE);
-        text(running ? "RUNNING..." : "RUN DYNO PULL", 930, 95, 1.12f, Color.WHITE);
-        text("SPACE / ENTER: RUN PULL     R: RESET", 855, 54, .68f, Color.LIGHT_GRAY);
+        text("НАЗАД К ТЮНИНГУ", 48, 72, 1.0f, Color.WHITE);
+        text(running ? "ЗАМЕР..." : "ЗАПУСТИТЬ ЗАМЕР", 930, 95, 1.12f, Color.WHITE);
+        text("НАЖМИ, ЧТОБЫ ЗАПУСТИТЬ ЗАМЕР", 855, 54, .68f, Color.LIGHT_GRAY);
         endText();
     }
 

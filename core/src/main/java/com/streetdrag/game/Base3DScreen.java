@@ -26,6 +26,7 @@ abstract class Base3DScreen extends ScreenAdapter {
         Gdx.gl.glViewport(0,0,Gdx.graphics.getWidth(),Gdx.graphics.getHeight());
         Gdx.gl.glClearColor(r,g,b,1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT | GL20.GL_DEPTH_BUFFER_BIT);
+        Gdx.gl.glDisable(GL20.GL_BLEND);
         Gdx.gl.glEnable(GL20.GL_DEPTH_TEST);
     }
 
@@ -56,6 +57,9 @@ abstract class Base3DScreen extends ScreenAdapter {
         game.hudCamera.update();
         game.uiBatch.setProjectionMatrix(game.hudCamera.combined);
         game.uiShapes.setProjectionMatrix(game.hudCamera.combined);
+        Gdx.gl.glDisable(GL20.GL_DEPTH_TEST);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
     }
 
     void panel(float x,float y,float w,float h,Color color) {

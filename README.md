@@ -4,10 +4,13 @@ StreetDrag is an offline-first drag-racing game built with LibGDX for Android an
 
 ## Gameplay
 
+- Android-first, landscape 3D drag racing with a Russian-language city-services hub.
+- Hub destinations link to the workshop, offline marketplace, garage, career and quick race.
+- Marketplace supports buy, sell, lots, favorites and local inventory across parts categories.
 - Quick drag races against a local AI rival.
 - 402 m and 804 m race distances.
 - Eight-event offline career with sequential event unlocks and increasing rival difficulty.
-- Garage with 16 selectable catalogue entries.
+- Garage and dealership with 32 purchasable catalogue entries.
 - Four camera modes: chase, hood, side and wide.
 - Manual or automatic transmission.
 - Clutch-based manual shifting, revving during the start countdown and nitro.
@@ -16,9 +19,9 @@ StreetDrag is an offline-first drag-racing game built with LibGDX for Android an
 
 ## Tuning and upgrades
 
-Eight upgrade categories are saved separately for each car:
+Eight upgrade categories are saved separately for each car. Forced-induction parts are also saved per vehicle: install a small turbo first, upgrade to a large turbo, then unlock bi-turbo, and add a supercharger for a combined twincharger setup.
 1. Engine
-2. Turbo
+2. Turbo / boost system
 3. Gearbox
 4. Tyres
 5. Intake
@@ -37,7 +40,7 @@ The gearbox screen also allows individual adjustment of all six gear ratios and 
 
 ## Vehicle assets
 
-All 12 supplied GLB files are included under assets/models/cars. The catalogue contains 16 vehicle entries; some entries intentionally share a GLB because the supplied pack has fewer unique meshes than catalogue entries. The additional luxury-suv.glb and retro-city-car.glb are also mapped.
+All 12 supplied GLB files are included under assets/models/cars. The catalogue contains 30 vehicle entries; several cars intentionally reuse the closest available GLB because the supplied pack has fewer unique meshes. New catalog names, prices and physics do not imply that an exact branded mesh is included for every vehicle.
 
 Keep the original attribution and license notes in vehicle_source when redistributing model assets.
 
@@ -47,7 +50,7 @@ Keep the original attribution and license notes in vehicle_source when redistrib
 - Tap the on-screen pedals, clutch, shift and nitro controls during a race.
 - Tap the transmission-mode label to switch between automatic and manual.
 - Tap the camera label to cycle through camera views.
-- Main menu buttons open Quick Race, Garage, Tuning, Dyno and Career.
+- The city hub opens services, the offline market, the garage, the career map and workshop.
 - The main-menu distance panel switches between 402 m and 804 m.
 
 ### Desktop

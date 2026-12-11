@@ -41,7 +41,7 @@ final class MainMenuScreen extends Base3DScreen {
                     else if (x < 510f) game.showGarage();
                     else if (x < 760f) game.showTuning();
                     else if (x < 1010f) game.showDyno();
-                    else game.showCareer();
+                    else game.showMenu();
                     return true;
                 }
                 if (y > 420f && y < 520f && x > 500f && x < 850f) {
@@ -70,7 +70,7 @@ final class MainMenuScreen extends Base3DScreen {
     }
 
     private void changeCar(int direction) {
-        game.profile.select(game.profile.selected + direction);
+        game.profile.select(game.profile.nextOwnedCar(direction));
         selectCar();
     }
 
@@ -108,22 +108,21 @@ final class MainMenuScreen extends Base3DScreen {
         panel(515, 428, 330, 75, new Color(.05f, .15f, .22f, .95f));
 
         beginText();
-        text("STREET DRAG 3D", 55, 635, 2.25f, Color.WHITE);
-        text("OFFLINE EDITION", 59, 590, 1.05f, Color.CYAN);
-        text("LOCAL DRIVER PROFILE", 60, 535, .90f, Color.YELLOW);
-        text("CASH   $ " + game.profile.money, 60, 485, 1.1f, Color.GREEN);
-        text("CAR   " + spec.name, 60, 445, .95f, Color.WHITE);
-        text("POWER   " + (int)(spec.powerHp * game.profile.engineMultiplier()) + " HP", 60, 405, .90f, Color.CYAN);
-        text("CAREER WINS   " + game.profile.careerWins, 60, 365, .90f, Color.LIGHT_GRAY);
-        text("DISTANCE  " + game.profile.raceDistance + " M   (TAP / D)", 550, 475, 1.0f, Color.WHITE);
-        text("QUICK RACE", 55, 83, 1.05f, Color.WHITE);
-        text("GARAGE", 342, 83, 1.05f, Color.WHITE);
-        text("TUNING", 590, 83, 1.05f, Color.WHITE);
-        text("DYNO", 855, 83, 1.05f, Color.WHITE);
-        text("CAREER", 1082, 83, 1.05f, Color.WHITE);
-        text("LEFT / RIGHT: SELECT CAR     ENTER: RACE     D: DISTANCE     K: CAREER",
-             285, 210, .78f, Color.LIGHT_GRAY);
-        text("LOCAL SAVE  /  NO ACCOUNT  /  NO INTERNET", 60, 245, .78f, Color.LIGHT_GRAY);
+        text("УЛИЧНЫЕ ГОНКИ", 55, 635, 2.25f, Color.WHITE);
+        text("НОЧЬ • МОТОР • СТАРТ", 59, 590, 1.05f, Color.CYAN);
+        text("ТВОЙ ПРОФИЛЬ", 60, 535, .90f, Color.YELLOW);
+        text("ДЕНЬГИ   ₽ " + game.profile.money, 60, 485, 1.1f, Color.GREEN);
+        text("АВТО   " + spec.name, 60, 445, .95f, Color.WHITE);
+        text("МОЩНОСТЬ   " + (int)(spec.powerHp * game.profile.engineMultiplier()) + " Л.С.", 60, 405, .90f, Color.CYAN);
+        text("ПОБЕДЫ В КАРЬЕРЕ   " + game.profile.careerWins, 60, 365, .90f, Color.LIGHT_GRAY);
+        text("ДИСТАНЦИЯ  " + game.profile.raceDistance + " М   (НАЖМИ)", 550, 475, 1.0f, Color.WHITE);
+        text("ГОНКА", 55, 83, 1.05f, Color.WHITE);
+        text("ГАРАЖ", 342, 83, 1.05f, Color.WHITE);
+        text("ТЮНИНГ", 590, 83, 1.05f, Color.WHITE);
+        text("ДИНО", 855, 83, 1.05f, Color.WHITE);
+        text("ГОРОД", 1082, 83, 1.05f, Color.WHITE);
+        text("НАЖМИ СЛЕВА / СПРАВА — ВЫБОР МАШИНЫ", 365, 210, .78f, Color.LIGHT_GRAY);
+        text("ОФЛАЙН-СОХРАНЕНИЕ  •  БЕЗ АККАУНТА И ИНТЕРНЕТА", 60, 245, .78f, Color.LIGHT_GRAY);
         endText();
     }
 

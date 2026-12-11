@@ -16,6 +16,8 @@ public final class CarPhysics {
     private float speedMps, distanceM, rpm = IDLE_RPM, nitro = 100f;
     private float acceleration, shiftTimer, engineMultiplier = 1f, grip = 1f;
     private float gearboxMultiplier = 1f;
+    private int turboStage;
+    private boolean supercharger;
     private int gear = 1;
     private boolean nitroActive;
 
@@ -79,10 +81,20 @@ public final class CarPhysics {
     }
 
     private float torqueCurve(float r) {
-        if (r < 1500f) return .68f;
-        if (r < 3500f) return .68f + (r - 1500f) / 2000f * .32f;
-        if (r < 5200f) return 1f;
-        return Math.max(.62f, 1f - (r - 5200f) / 2500f * .38f);
+        float curve;
+        if (r < 1500f) curve = .68f;
+        else if (r < 3500f) curve = .68f + (r - 1500f) / 2000f * .32f;
+        else if (r < 5200f) curve = 1f;
+        else curve = Math.max(.62f, 1f - (r - 5200f) / 2500f * .38f);
+
+        // Small turbos spool early; a large single turbo trades low-end response
+        // for stronger top-end pull. Bi-turbo and supercharger setups fill the gap.
+        float rpmBand = clamp((r - 900f) / 6000f, 0f, 1f);
+        if (turboStage == 1) curve *= .92f + .12f * rpmBand;
+        else if (turboStage == 2) curve *= .72f + .36f * rpmBand;
+        else if (turboStage >= 3) curve *= .88f + .20f * rpmBand;
+        if (supercharger) curve *= turboStage == 0 ? 1.10f : 1.06f;
+        return curve;
     }
 
     public boolean shiftUp() {
@@ -114,6 +126,10 @@ public final class CarPhysics {
     }
 
     public void setEngineMultiplier(float value) { engineMultiplier = clamp(value, 1f, 2.5f); }
+    public void setInductionProfile(int stage, boolean hasSupercharger) {
+        turboStage = Math.max(0, Math.min(3, stage));
+        supercharger = hasSupercharger;
+    }
     public void setGripMultiplier(float value) { grip = clamp(value, .7f, 1.6f); }
     public void setGearboxMultiplier(float value) { gearboxMultiplier = clamp(value, 1f, 2f); }
     public void setMassMultiplier(float value) { massMultiplier = clamp(value, .78f, 1f); }
