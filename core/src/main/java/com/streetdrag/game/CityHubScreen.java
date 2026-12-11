@@ -9,7 +9,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g3d.ModelBatch;
 import com.badlogic.gdx.math.Vector2;
 
-/** Android city-services map inspired by the supplied in-game map reference. */
+/** Service map laid out to match the supplied StreetDrag city-services reference. */
 final class CityHubScreen extends Base3DScreen {
     private static final String[] TITLES = {
         "МАСТЕРСКАЯ", "РЫНОК", "АВТОМОЙКА", "РЫНОК ВИНИЛОВ",
@@ -17,16 +17,19 @@ final class CityHubScreen extends Base3DScreen {
         "СКУПЩИК", "ЭКСКЛЮЗИВНЫЙ\nАВТОСАЛОН", "ПОКРАСКА", "КОНФИГУРАТОР"
     };
     private static final String[] SUBTITLES = {
-        "Улучшение автомобиля", "Покупка и продажа деталей", "Помыть автомобиль", "Цвета и стиль",
-        "Номера и документы", "Особые автомобили", "Покупка автомобилей", "Свап и настройка двигателя",
-        "Продажа автомобилей", "Редкие автомобили", "Покраска кузова", "Подбор комплектации"
+        "Создание и улучшение", "Покупка и продажа", "Помыть автомобиль", "Покраски игроков",
+        "Номера и документы", "Особые автомобили", "Покупка автомобилей", "Свап двигателя",
+        "Продажа автомобилей", "Редкие автомобили", "Покраска авто", "Подбор комплектации"
     };
-    private static final String[] ICONS = {"W", "₽", "A", "V", "#", "T", "A", "S", "₽", "E", "P", "C"};
     private static final Color[] TINTS = {
-        new Color(.47f,.61f,.20f,1), new Color(.49f,.36f,.69f,1), new Color(.24f,.55f,.72f,1), new Color(.46f,.34f,.68f,1),
-        new Color(.73f,.58f,.20f,1), new Color(.70f,.30f,.24f,1), new Color(.42f,.33f,.65f,1), new Color(.72f,.32f,.24f,1),
-        new Color(.20f,.46f,.63f,1), new Color(.14f,.55f,.51f,1), new Color(.20f,.49f,.66f,1), new Color(.50f,.59f,.22f,1)
+        new Color(.48f,.61f,.20f,1), new Color(.47f,.35f,.66f,1), new Color(.28f,.57f,.72f,1), new Color(.45f,.34f,.66f,1),
+        new Color(.76f,.62f,.22f,1), new Color(.73f,.34f,.25f,1), new Color(.47f,.37f,.70f,1), new Color(.78f,.36f,.27f,1),
+        new Color(.28f,.51f,.68f,1), new Color(.16f,.57f,.54f,1), new Color(.27f,.52f,.68f,1), new Color(.54f,.62f,.25f,1)
     };
+    private static final float[] CARD_X = {48f, 350f, 652f, 954f};
+    private static final float[] CARD_Y = {477f, 292f, 107f};
+    private static final Color MAP_DARK = new Color(.075f,.092f,.205f,1f);
+    private static final Color PALE = new Color(.80f,.89f,.96f,1f);
     private String notice = "";
     private float noticeTimer;
 
@@ -40,20 +43,18 @@ final class CityHubScreen extends Base3DScreen {
             @Override public boolean touchDown(int sx, int sy, int pointer, int button) {
                 Vector2 p = touch(sx, sy);
                 if (p.y >= 640f) {
-                    if (p.x < 125f) game.showDashboard();
+                    if (p.x < 120f) game.showDashboard();
                     else if (p.x > 1180f) showNotice("Премиум-валюта доступна в офлайн-наградах");
                     return true;
                 }
                 for (int i = 0; i < TITLES.length; i++) {
-                    float x = 49f + (i % 4) * 306f;
-                    float y = 500f - (i / 4) * 184f;
-                    if (hit(p.x, p.y, x, y, 274f, 98f)) {
+                    float x = CARD_X[i % 4];
+                    float y = CARD_Y[i / 4];
+                    if (hit(p.x, p.y, x - 6f, y - 5f, 284f, 100f)) {
                         openLocation(i);
                         return true;
                     }
                 }
-                // The night-race button keeps racing one tap away from the hub.
-                if (p.y < 108f && p.x > 465f && p.x < 815f) game.showRace();
                 return true;
             }
 
@@ -82,69 +83,188 @@ final class CityHubScreen extends Base3DScreen {
     @Override void renderModels(ModelBatch batch) { }
 
     @Override public void render(float delta) {
-        clear(.045f, .061f, .12f);
+        clear(.055f, .067f, .15f);
         beginHud();
-        panel(0, 0, 1280, 720, new Color(.055f,.072f,.145f,1));
-        // Subtle city-grid lines behind the service nodes.
-        game.uiShapes.begin(ShapeRenderer.ShapeType.Line);
-        game.uiShapes.setColor(.27f,.32f,.53f,.20f);
-        for (int i = 0; i < 16; i++) {
-            float x = i * 94f - 40f;
-            game.uiShapes.line(x, 85f, x + 250f, 640f);
-            game.uiShapes.line(x + 120f, 80f, x + 30f, 640f);
-        }
-        for (int row = 0; row < 4; row++) {
-            float y = 135f + row * 136f;
-            game.uiShapes.line(0f, y, 1280f, y + 44f);
-        }
-        game.uiShapes.end();
-        // Header bar, wallet, and map viewport rail.
-        panel(0, 640, 1280, 80, new Color(.10f,.115f,.22f,1));
-        panel(0, 637, 1280, 3, new Color(.03f,.045f,.09f,1));
-        button(8, 648, 92, 57, new Color(.72f,.88f,.97f,1));
-        button(1217, 648, 54, 57, new Color(.92f,.31f,.20f,1));
-        panel(1248, 185, 27, 405, new Color(.035f,.05f,.10f,.78f));
-        panel(1258, 530, 8, 4, new Color(.68f,.73f,.88f,.75f));
-        panel(1258, 392, 8, 4, new Color(.68f,.73f,.88f,.75f));
-        panel(1258, 254, 8, 4, new Color(.68f,.73f,.88f,.75f));
+        panel(0, 0, 1280, 720, MAP_DARK);
+        drawMapTexture();
 
-        // Location cards with connector pins, arranged as the reference's four-by-three map.
-        for (int i = 0; i < TITLES.length; i++) {
-            float x = 49f + (i % 4) * 306f;
-            float y = 500f - (i / 4) * 184f;
-            Color tint = TINTS[i];
-            panel(x, y + 20, 274, 70, tint);
-            panel(x + 3, y + 23, 268, 64, new Color(tint.r * .73f, tint.g * .73f, tint.b * .73f, .95f));
-            panel(x + 7, y + 28, 150, 30, new Color(.78f,.88f,.95f,1));
-            panel(x + 8, y + 4, 237, 20, new Color(.035f,.055f,.13f,.82f));
-            panel(x + 193, y + 12, 67, 68, new Color(.16f,.20f,.36f,.88f));
-            panel(x + 195, y + 14, 63, 64, tint);
-            panel(x + 127, y - 3, 20, 3, new Color(.75f,.66f,.44f,.72f));
-        }
-
-        // A quick-race chip keeps the core gameplay one tap away.
-        panel(500, 20, 280, 46, new Color(.12f,.19f,.32f,.96f));
-        panel(500, 20, 4, 46, new Color(.80f,.95f,.25f,1));
+        for (int i = 0; i < TITLES.length; i++) drawServiceCard(i);
+        drawHeader();
         if (noticeTimer > 0f) {
             noticeTimer -= delta;
-            panel(390, 86, 500, 45, new Color(.07f,.10f,.18f,.97f));
+            panel(365, 83, 550, 44, new Color(.055f,.075f,.15f,.97f));
         }
 
         beginText();
-        text("<", 41, 659, 2.4f, new Color(.055f,.095f,.16f,1));
-        text("●  " + String.format("%,d", game.profile.money).replace(',', ' '), 1015, 682, .95f, new Color(.94f,.88f,.72f,1));
-        text("◆  " + game.profile.premium, 1017, 655, .88f, new Color(.52f,.84f,.52f,1));
-        text("+", 1231, 655, 1.8f, Color.WHITE);
-        for (int i = 0; i < TITLES.length; i++) {
-            float x = 49f + (i % 4) * 306f;
-            float y = 500f - (i / 4) * 184f;
-            text(TITLES[i], x + 13, y + (TITLES[i].indexOf('\n') >= 0 ? 46f : 37f), .67f, new Color(.055f,.09f,.15f,1));
-            text(SUBTITLES[i], x + 15, y + 9, .57f, new Color(.63f,.72f,.86f,1));
-            text(ICONS[i], x + 215, y + 30, 1.55f, Color.WHITE);
-            text("↓", x + 128, y - 13, .80f, new Color(.90f,.81f,.60f,1));
-        }
-        text("НОЧНОЙ ЗАЕЗД   >", 528, 36, .86f, new Color(.90f,.95f,1f,1));
-        if (noticeTimer > 0f) text(notice, 410, 101, .75f, Color.WHITE);
+        text("<", 38, 658, 2.5f, new Color(.12f,.19f,.31f,1));
+        text("ГОРОД  /  СЕРВИСЫ", 126, 678, .85f, new Color(.81f,.87f,.96f,1));
+        text("◉  " + String.format("%,d", game.profile.money).replace(',', ' '), 1030, 687, .92f, new Color(.95f,.84f,.57f,1));
+        text("▣  " + game.profile.premium, 1032, 658, .83f, new Color(.62f,.89f,.62f,1));
+        text("+", 1232, 656, 1.8f, Color.WHITE);
+        for (int i = 0; i < TITLES.length; i++) drawServiceLabels(i);
+        if (noticeTimer > 0f) text(notice, 390, 99, .72f, Color.WHITE);
         endText();
+    }
+
+    private void drawHeader() {
+        panel(0, 640, 1280, 80, new Color(.12f,.13f,.25f,1));
+        panel(0, 638, 1280, 2, new Color(.04f,.055f,.11f,1));
+        button(7, 647, 94, 58, PALE);
+        panel(1216, 647, 55, 58, new Color(.91f,.35f,.22f,1));
+        panel(1220, 700, 47, 3, new Color(1f,.69f,.48f,.75f));
+        panel(1238, 660, 12, 32, new Color(1f,.95f,.88f,1));
+        panel(1228, 670, 32, 12, new Color(1f,.95f,.88f,1));
+        // Map scroll rail and thumb echo the reference UI.
+        panel(1240, 155, 27, 390, new Color(.045f,.065f,.14f,.86f));
+        panel(1249, 439, 9, 4, new Color(.62f,.69f,.86f,.72f));
+        panel(1249, 343, 9, 4, new Color(.62f,.69f,.86f,.72f));
+        panel(1249, 247, 9, 4, new Color(.62f,.69f,.86f,.72f));
+        panel(1244, 306, 19, 68, new Color(.61f,.72f,.89f,.70f));
+    }
+
+    private void drawMapTexture() {
+        // Faint blueprint streets, kept behind the cards like the supplied city map.
+        ShapeRenderer s = game.uiShapes;
+        s.begin(ShapeRenderer.ShapeType.Line);
+        s.setColor(.31f,.35f,.57f,.19f);
+        for (int i = -1; i < 8; i++) {
+            float x = i * 205f - 55f;
+            s.line(x, 75f, x + 260f, 636f);
+            s.line(x + 80f, 638f, x - 125f, 74f);
+        }
+        for (int i = 0; i < 6; i++) {
+            float y = 100f + i * 96f;
+            s.line(0f, y, 1280f, y + (i % 2 == 0 ? 35f : -24f));
+        }
+        // Small district blocks make the background read as a map, not a flat panel.
+        s.setColor(.43f,.42f,.65f,.15f);
+        for (int i = 0; i < 14; i++) {
+            float x = 26f + (i * 173f) % 1170f;
+            float y = 86f + (i * 97f) % 510f;
+            s.rect(x, y, 30f + (i % 3) * 9f, 15f + (i % 4) * 5f);
+        }
+        s.end();
+        // Low blue glow along the bottom edge as in the video reference.
+        panel(0, 0, 1280, 5, new Color(.25f,.40f,.72f,.34f));
+    }
+
+    private void drawServiceCard(int index) {
+        float x = CARD_X[index % 4];
+        float y = CARD_Y[index / 4];
+        Color tint = TINTS[index];
+        Color shadow = new Color(.045f,.065f,.15f,.78f);
+        // Offset colored tile and dark caption rail.
+        panel(x + 2f, y + 20f, 225f, 62f, tint);
+        panel(x + 6f, y + 16f, 218f, 59f,
+            new Color(tint.r * .78f, tint.g * .78f, tint.b * .78f, .97f));
+        panel(x + 3f, y + 1f, 228f, 22f, shadow);
+        panel(x + 1f, y + (TITLES[index].contains("\n") ? 27f : 34f),
+            TITLES[index].contains("\n") ? 184f : 174f,
+            TITLES[index].contains("\n") ? 40f : 27f, PALE);
+        panel(x + 195f, y + 27f, 69f, 64f, new Color(.10f,.14f,.28f,.91f));
+        panel(x + 198f, y + 30f, 63f, 59f, tint);
+        // Map pin and ring below each service.
+        panel(x + 123f, y - 5f, 12f, 4f, new Color(.80f,.74f,.61f,.78f));
+        drawPin(x + 129f, y - 11f);
+        drawServiceIcon(index, x + 229f, y + 59f, tint);
+    }
+
+    private void drawPin(float cx, float cy) {
+        ShapeRenderer s = game.uiShapes;
+        s.begin(ShapeRenderer.ShapeType.Filled);
+        s.setColor(.77f,.73f,.64f,.90f);
+        s.circle(cx, cy, 5.5f, 20);
+        s.setColor(.15f,.19f,.32f,1f);
+        s.circle(cx, cy, 2.5f, 16);
+        s.end();
+    }
+
+    /** Small crisp vector pictograms replace the old generic letter icons. */
+    private void drawServiceIcon(int index, float cx, float cy, Color tint) {
+        ShapeRenderer s = game.uiShapes;
+        s.begin(ShapeRenderer.ShapeType.Filled);
+        s.setColor(.12f,.16f,.30f,1f);
+        s.circle(cx, cy, 29f, 32);
+        s.setColor(1f,1f,1f,.20f);
+        s.circle(cx, cy, 25f, 32);
+        s.setColor(.94f,.95f,.98f,1f);
+        switch (index) {
+            case 0: // workshop gear
+                s.circle(cx, cy, 15f, 24);
+                s.setColor(tint); s.circle(cx, cy, 7f, 20);
+                s.setColor(.16f,.20f,.32f,1); s.circle(cx, cy, 3f, 16);
+                for (int i=0;i<8;i++) {
+                    double a = Math.PI * i / 4.0;
+                    float tx = cx + (float)Math.cos(a) * 18f;
+                    float ty = cy + (float)Math.sin(a) * 18f;
+                    s.rect(tx-3f,ty-3f,6f,6f);
+                }
+                break;
+            case 1: // market crate
+                s.rect(cx-17,cy-14,34,28); s.setColor(tint); s.rect(cx-12,cy-9,24,18);
+                s.setColor(.94f,.95f,.98f,1); s.rect(cx-2,cy-9,4,18); s.rect(cx-12,cy-1,24,3);
+                break;
+            case 2: // wash car and bubbles
+                s.circle(cx-15,cy+14,4,14); s.circle(cx+15,cy+17,3,14); s.circle(cx+18,cy+7,2,12);
+                s.rect(cx-20,cy-8,40,11); s.triangle(cx-15,cy+3,cx-7,cy+13,cx+10,cy+13);
+                s.triangle(cx+10,cy+13,cx+20,cy+3,cx+20,cy-8);
+                s.setColor(.16f,.20f,.32f,1); s.circle(cx-11,cy-8,4,14); s.circle(cx+11,cy-8,4,14);
+                break;
+            case 3: // paint spray gun
+                s.rect(cx-16,cy+3,22,9); s.rect(cx+2,cy+5,12,5); s.rect(cx-12,cy-2,8,8);
+                s.setColor(tint); s.rect(cx-9,cy-15,14,12); s.setColor(.16f,.20f,.32f,1); s.rect(cx-7,cy-15,3,12);
+                s.setColor(.98f,.84f,.49f,1); s.circle(cx+19,cy+8,2,12); s.circle(cx+23,cy+12,1.5f,10);
+                break;
+            case 4: // registration plate
+                s.rect(cx-20,cy-12,40,24); s.setColor(tint); s.rect(cx-16,cy-8,32,16);
+                s.setColor(.12f,.16f,.30f,1); s.rect(cx-12,cy+1,24,3); s.rect(cx-8,cy-5,16,2);
+                s.circle(cx-16,cy+8,1.5f,10); s.circle(cx+16,cy+8,1.5f,10);
+                break;
+            case 5: // trophy
+                s.rect(cx-11,cy+1,22,13); s.triangle(cx-11,cy+2,cx-7,cy-8,cx+7,cy-8); s.triangle(cx+7,cy-8,cx+11,cy+2,cx-11,cy+2);
+                s.rect(cx-3,cy-14,6,7); s.rect(cx-12,cy-17,24,3);
+                s.setColor(tint); s.rect(cx-17,cy+5,6,3); s.rect(cx+11,cy+5,6,3);
+                break;
+            case 6: // car key
+                s.circle(cx-11,cy+8,11,24); s.setColor(tint); s.circle(cx-11,cy+8,4,16);
+                s.setColor(.94f,.95f,.98f,1); s.rect(cx-1,cy+5,25,6); s.rect(cx+15,cy-1,5,7); s.rect(cx+7,cy+1,4,5);
+                break;
+            case 7: // engine block
+                s.rect(cx-18,cy-12,36,24); s.rect(cx-13,cy+12,8,5); s.rect(cx,cy+12,8,5);
+                s.rect(cx-12,cy-18,9,7); s.rect(cx+3,cy-18,9,7); s.setColor(tint);
+                s.rect(cx-9,cy-6,18,12); s.setColor(.16f,.20f,.32f,1);
+                s.rect(cx-4,cy-4,3,8); s.rect(cx+2,cy-4,3,8);
+                break;
+            case 8: // car with coin
+                s.rect(cx-21,cy-7,39,12); s.triangle(cx-15,cy+5,cx-6,cy+13,cx+8,cy+13); s.triangle(cx+8,cy+13,cx+16,cy+4,cx+18,cy-7);
+                s.setColor(.16f,.20f,.32f,1); s.circle(cx-11,cy-7,4,14); s.circle(cx+10,cy-7,4,14);
+                s.setColor(tint); s.circle(cx+18,cy+18,8,20); s.setColor(.94f,.95f,.98f,1); s.rect(cx+17,cy+13,2,10); s.rect(cx+14,cy+17,8,2);
+                break;
+            case 9: // exclusive badge/laurel
+                s.circle(cx,cy+3,15,24); s.setColor(tint); s.circle(cx,cy+3,10,20);
+                s.setColor(.94f,.95f,.98f,1); s.triangle(cx,cy+11,cx+3,cy+5,cx+9,cy+5); s.triangle(cx+9,cy+5,cx+4,cy+1,cx+6,cy-5);
+                s.triangle(cx,cy+11,cx-3,cy+5,cx-9,cy+5); s.triangle(cx-9,cy+5,cx-4,cy+1,cx-6,cy-5);
+                break;
+            case 10: // paint cans
+                s.rect(cx-16,cy-15,11,27); s.rect(cx+3,cy-12,11,24);
+                s.setColor(tint); s.rect(cx-16,cy-4,11,8); s.setColor(.98f,.74f,.23f,1); s.rect(cx+3,cy-3,11,7);
+                s.setColor(.16f,.20f,.32f,1); s.rect(cx-13,cy+12,5,3); s.rect(cx+6,cy+12,5,3);
+                break;
+            default: // configurator toolbox
+                s.rect(cx-20,cy-12,40,24); s.rect(cx-9,cy+12,18,5); s.setColor(tint);
+                s.rect(cx-16,cy-7,32,13); s.setColor(.16f,.20f,.32f,1);
+                s.rect(cx-2,cy-7,4,13); s.rect(cx-16,cy-1,32,3); s.rect(cx-5,cy+15,10,3);
+                break;
+        }
+        s.end();
+    }
+
+    private void drawServiceLabels(int index) {
+        float x = CARD_X[index % 4];
+        float y = CARD_Y[index / 4];
+        boolean twoLines = TITLES[index].indexOf('\n') >= 0;
+        text(TITLES[index], x + 8f, y + (twoLines ? 48f : 44f), twoLines ? .60f : .63f,
+            new Color(.14f,.19f,.30f,1));
+        text(SUBTITLES[index], x + 8f, y + 9f, .49f, new Color(.68f,.76f,.91f,1));
     }
 }
