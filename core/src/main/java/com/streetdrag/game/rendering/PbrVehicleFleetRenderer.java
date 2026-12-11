@@ -174,6 +174,11 @@ public final class PbrVehicleFleetRenderer implements Disposable {
         }
     }
 
+    /** Toggles the environment skybox so a screen can supply its own illustrated backdrop. */
+    public void setSkyboxVisible(boolean visible) {
+        sceneManager.setSkyBox(visible ? skybox : null);
+    }
+
     /** Loads a car if needed. Existing loaded cars are not reloaded. */
     public void prepareVehicle(VehicleSpec spec) {
         if (spec != null && !vehicles.containsKey(spec.id)) {

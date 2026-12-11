@@ -4,6 +4,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g3d.ModelBatch;
 import com.badlogic.gdx.math.Vector3;
 import com.streetdrag.game.rendering.PbrVehicleFleetRenderer;
@@ -34,6 +36,7 @@ final class MainMenuScreen extends Base3DScreen {
     private final Color scratchHighlight = new Color();
     private VehicleSpec spec;
     private final PbrVehicleFleetRenderer pbr;
+    private final Texture garageBackground;
     private VehicleModel fallbackCar;
     private float elapsed;
     private float messageTime;
@@ -41,9 +44,12 @@ final class MainMenuScreen extends Base3DScreen {
 
     MainMenuScreen(StreetDragGame game) {
         super(game);
-        world = new World3D(true);
+        world = null;
+        garageBackground = new Texture(Gdx.files.internal("images/ui/night-garage-backdrop.jpg"));
+        garageBackground.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         spec = game.profile.car();
         pbr = new PbrVehicleFleetRenderer(camera);
+        pbr.setSkyboxVisible(false);
         selectCar();
         camera.fieldOfView = 48f;
         camera.position.set(8.4f, 3.1f, .25f);
@@ -127,10 +133,36 @@ final class MainMenuScreen extends Base3DScreen {
         if (fallbackCar != null) fallbackCar.setTransform(0f, 0f, 0f, yaw);
 
         clear(.008f, .014f, .027f);
+        drawGarageBackground();
         renderWorld(frame);
         beginHud();
         drawGarageHud();
         drawGarageText(frame);
+    }
+
+    private void drawGarageBackground() {
+        beginHud();
+        game.uiBatch.begin();
+        game.uiBatch.setColor(Color.WHITE);
+        game.uiBatch.draw(garageBackground, 0f, 0f, 1280f, 720f);
+        game.uiBatch.end();
+
+        // Contact shadow and animated floor rings sit behind the 3D car.
+        game.uiShapes.begin(com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Filled);
+        game.uiShapes.setColor(.005f,.012f,.024f,.52f);
+        game.uiShapes.ellipse(470f, 239f, 340f, 62f);
+        game.uiShapes.setColor(.06f,.21f,.34f,.13f);
+        game.uiShapes.ellipse(500f, 251f, 280f, 38f);
+        game.uiShapes.end();
+        float pulse = .5f + .5f * (float)Math.sin(elapsed * 2.3f);
+        game.uiShapes.begin(com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Line);
+        game.uiShapes.setColor(.26f,.70f,1f,.18f + pulse*.12f);
+        game.uiShapes.ellipse(465f, 244f, 350f + pulse*8f, 47f + pulse*3f);
+        game.uiShapes.setColor(.98f,.52f,.20f,.11f + pulse*.08f);
+        game.uiShapes.ellipse(510f, 248f, 260f, 31f);
+        game.uiShapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+        Gdx.gl.glEnable(GL20.GL_DEPTH_TEST);
     }
 
     private void drawGarageHud() {
@@ -151,14 +183,6 @@ final class MainMenuScreen extends Base3DScreen {
         drawActionButton(22, 25, 397, 117, BLUE, 0f);
         drawActionButton(441, 25, 397, 117, BLUE_DARK, .3f);
         drawActionButton(860, 25, 398, 117, GREEN, .6f + pulse * .15f);
-
-        // Animated luminous rings sell the car as a showroom display.
-        game.uiShapes.begin(com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType.Line);
-        game.uiShapes.setColor(.25f,.68f,.93f,.20f + pulse*.10f);
-        game.uiShapes.ellipse(470, 278, 340f + pulse*8f, 42f + pulse*2f);
-        game.uiShapes.setColor(.82f,.54f,.24f,.15f + pulse*.08f);
-        game.uiShapes.ellipse(505, 286, 270f, 27f);
-        game.uiShapes.end();
 
         panel(22, 315, 68, 84, ARROW_PANEL);
         panel(1190, 315, 68, 84, ARROW_PANEL);
@@ -212,6 +236,7 @@ final class MainMenuScreen extends Base3DScreen {
 
     @Override public void dispose() {
         pbr.dispose();
+        garageBackground.dispose();
         if (fallbackCar != null) fallbackCar.dispose();
         super.dispose();
     }
