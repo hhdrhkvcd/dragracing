@@ -11,17 +11,17 @@ import com.streetdrag.game.rendering.PbrVehicleFleetRenderer;
 /** Eight offline career events. Winning an event unlocks the next opponent. */
 final class CareerScreen extends Base3DScreen {
     static final String[] EVENT_NAMES = {
-        "LOCAL ROOKIE CUP",
-        "NIGHT STREET BATTLE",
-        "INDUSTRIAL 804",
-        "CLUB CHAMPIONSHIP",
-        "CITY SPRINT FINALS",
-        "HIGHWAY OUTLAWS",
-        "PRO STREET SERIES",
-        "UNDERGROUND GRAND FINAL"
+        "ПЕРВЫЙ ЗАЕЗД",
+        "НОЧНАЯ УЛИЦА",
+        "ПРОМЗОНА 804",
+        "УЛИЧНЫЙ КЛУБ",
+        "ГОРОДСКОЙ СПРИНТ",
+        "НОЧНОЕ ШОССЕ",
+        "PRO STREET",
+        "ФИНАЛ АНДЕГРАУНДА"
     };
 
-    static final int[] OPPONENTS = {1, 3, 5, 7, 9, 11, 13, 14};
+    static final int[] OPPONENTS = {2, 3, 1, 4, 5, 6, 7, 8};
 
     private final VehicleSpec previewSpec;
     private final PbrVehicleFleetRenderer pbr;
@@ -29,9 +29,11 @@ final class CareerScreen extends Base3DScreen {
 
     CareerScreen(StreetDragGame game) {
         super(game);
-        world = new World3D(true);
+        world = null;
+        setBackdrop("images/ui/night-garage-backdrop.jpg", true);
         previewSpec = game.profile.car();
         pbr = new PbrVehicleFleetRenderer(camera, previewSpec);
+        pbr.setSkyboxVisible(false);
         fallback = pbr.hasModel(previewSpec) ? null : new VehicleModel(previewSpec);
         if (fallback != null) fallback.setTransform(0f, 0f, 0f, 0f);
         pbr.setTransform(previewSpec, 0f, 0f, 0f, 0f);
@@ -74,7 +76,7 @@ final class CareerScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if (fallback != null) fallback.render(batch, world.environment);
+        if (fallback != null) fallback.render(batch, renderEnvironment());
     }
 
     @Override void renderPbr(float delta) { pbr.render(camera, delta); }
@@ -89,20 +91,20 @@ final class CareerScreen extends Base3DScreen {
         panel(28, 22, 300, 88, new Color(.07f, .20f, .38f, 1f));
 
         beginText();
-        text("CAREER  /  OFFLINE CHAMPIONSHIP", 50, 675, 1.75f, Color.WHITE);
-        text("DRIVER", 58, 625, .92f, Color.YELLOW);
+        text("КАРЬЕРА  /  ЧЕМПИОНАТ УЛИЦ", 50, 675, 1.75f, Color.WHITE);
+        text("ТВОЯ МАШИНА", 58, 625, .92f, Color.YELLOW);
         text(game.profile.car().name, 58, 585, .90f, Color.CYAN);
-        text("CAREER WINS  " + game.profile.careerWins, 58, 540, 1.05f, Color.WHITE);
-        text("CASH  $ " + game.profile.money, 58, 500, 1.05f, Color.GREEN);
-        text("EVENTS CLEARED  " + game.profile.careerUnlocked + " / " + (EVENT_NAMES.length - 1),
+        text("ПОБЕДЫ  " + game.profile.careerWins, 58, 540, 1.05f, Color.WHITE);
+        text("ДЕНЬГИ  ₽ " + game.profile.money, 58, 500, 1.05f, Color.GREEN);
+        text("СОБЫТИЯ  " + game.profile.careerUnlocked + " / " + (EVENT_NAMES.length - 1),
              58, 455, .88f, Color.LIGHT_GRAY);
         float pb402 = game.profile.best402;
         float pb804 = game.profile.best804;
-        text("BEST 402 M  " + (pb402 > 0f ? String.format("%.2f S", pb402) : "--"),
+        text("ЛУЧШЕЕ 402 М  " + (pb402 > 0f ? String.format("%.2f С", pb402) : "--"),
              58, 415, .82f, Color.CYAN);
-        text("BEST 804 M  " + (pb804 > 0f ? String.format("%.2f S", pb804) : "--"),
+        text("ЛУЧШЕЕ 804 М  " + (pb804 > 0f ? String.format("%.2f С", pb804) : "--"),
              58, 382, .82f, Color.CYAN);
-        text("SELECT AN UNLOCKED EVENT", 610, 565, 1.08f, Color.CYAN);
+        text("ВЫБЕРИ ОТКРЫТЫЙ ЗАЕЗД", 610, 565, 1.08f, Color.CYAN);
 
         for (int i = 0; i < EVENT_NAMES.length; i++) {
             float y = 520f - i * 52f;
@@ -111,11 +113,11 @@ final class CareerScreen extends Base3DScreen {
                 unlocked ? new Color(.075f, .13f, .19f, .97f) : new Color(.045f, .055f, .07f, .97f));
             text(String.format("%02d", i + 1), 610, y - 8f, .90f, unlocked ? Color.YELLOW : Color.GRAY);
             text(EVENT_NAMES[i], 665, y - 8f, .90f, unlocked ? Color.WHITE : Color.GRAY);
-            text(i % 2 == 0 ? "402 M" : "804 M", 1080, y - 8f, .88f, unlocked ? Color.CYAN : Color.GRAY);
-            text(unlocked ? "START  >" : "LOCKED", 1150, y - 8f, .70f, unlocked ? Color.GREEN : Color.GRAY);
+            text(i % 2 == 0 ? "402 М" : "804 М", 1080, y - 8f, .88f, unlocked ? Color.CYAN : Color.GRAY);
+            text(unlocked ? "СТАРТ  >" : "ЗАКРЫТО", 1150, y - 8f, .70f, unlocked ? Color.GREEN : Color.GRAY);
         }
-        text("BACK TO MAIN MENU", 75, 77, 1.12f, Color.WHITE);
-        text("WIN THE CURRENT EVENT TO UNLOCK THE NEXT RIVAL", 590, 75, .82f, Color.LIGHT_GRAY);
+        text("НАЗАД В МЕНЮ", 75, 77, 1.12f, Color.WHITE);
+        text("ПОБЕДИ В ЗАЕЗДЕ, ЧТОБЫ ОТКРЫТЬ СЛЕДУЮЩЕГО СОПЕРНИКА", 590, 75, .82f, Color.LIGHT_GRAY);
         endText();
     }
 
