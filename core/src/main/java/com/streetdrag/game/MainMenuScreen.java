@@ -120,7 +120,7 @@ final class MainMenuScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if (fallbackCar != null) fallbackCar.render(batch, world.environment);
+        if (fallbackCar != null) fallbackCar.render(batch, renderEnvironment());
     }
 
     @Override void renderPbr(float delta) { pbr.render(camera, delta); }

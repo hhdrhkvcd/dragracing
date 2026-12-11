@@ -212,8 +212,8 @@ final class RaceScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if (playerModel != null) playerModel.render(batch, world.environment);
-        if (rivalModel != null) rivalModel.render(batch, world.environment);
+        if (playerModel != null) playerModel.render(batch, renderEnvironment());
+        if (rivalModel != null) rivalModel.render(batch, renderEnvironment());
     }
 
     @Override void renderPbr(float delta) { pbr.render(camera, delta); }

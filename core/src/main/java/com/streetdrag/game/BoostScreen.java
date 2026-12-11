@@ -23,9 +23,11 @@ final class BoostScreen extends Base3DScreen {
 
     BoostScreen(StreetDragGame game) {
         super(game);
-        world = new World3D(true);
+        world = null;
+        setBackdrop("images/ui/tuning-bay.jpg", true);
         spec = game.profile.car();
         pbr = new PbrVehicleFleetRenderer(camera, spec);
+        pbr.setSkyboxVisible(false);
         fallbackCar = pbr.hasModel(spec) ? null : new VehicleModel(spec);
         if (fallbackCar != null) fallbackCar.setTransform(0f,0f,0f,0f);
         pbr.setTransform(spec,0f,0f,0f,0f);
@@ -86,7 +88,7 @@ final class BoostScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if(fallbackCar!=null) fallbackCar.render(batch,world.environment);
+        if(fallbackCar!=null) fallbackCar.render(batch,renderEnvironment());
     }
 
     @Override void renderPbr(float delta) { pbr.render(camera,delta); }

@@ -29,9 +29,11 @@ final class CareerScreen extends Base3DScreen {
 
     CareerScreen(StreetDragGame game) {
         super(game);
-        world = new World3D(true);
+        world = null;
+        setBackdrop("images/ui/night-garage-backdrop.jpg", true);
         previewSpec = game.profile.car();
         pbr = new PbrVehicleFleetRenderer(camera, previewSpec);
+        pbr.setSkyboxVisible(false);
         fallback = pbr.hasModel(previewSpec) ? null : new VehicleModel(previewSpec);
         if (fallback != null) fallback.setTransform(0f, 0f, 0f, 0f);
         pbr.setTransform(previewSpec, 0f, 0f, 0f, 0f);
@@ -74,7 +76,7 @@ final class CareerScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if (fallback != null) fallback.render(batch, world.environment);
+        if (fallback != null) fallback.render(batch, renderEnvironment());
     }
 
     @Override void renderPbr(float delta) { pbr.render(camera, delta); }

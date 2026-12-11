@@ -22,6 +22,7 @@ final class CarDealerScreen extends Base3DScreen {
     CarDealerScreen(StreetDragGame game) {
         super(game);
         world = null;
+        setBackdrop("images/ui/dealer-showroom.jpg", false);
     }
 
     @Override public void show() {
@@ -118,7 +119,8 @@ final class CarDealerScreen extends Base3DScreen {
     @Override public void render(float delta) {
         clear(.055f,.075f,.14f);
         beginHud();
-        panel(0,0,1280,720,new Color(.055f,.075f,.14f,1));
+        drawBackdrop(.95f);
+        panel(0,0,1280,720,new Color(.035f,.055f,.105f,.30f));
         panel(0,640,1280,80,new Color(.10f,.115f,.22f,1));
         button(8,648,92,57,new Color(.72f,.88f,.97f,1));
         panel(0,80,180,555,new Color(.075f,.105f,.19f,.96f));

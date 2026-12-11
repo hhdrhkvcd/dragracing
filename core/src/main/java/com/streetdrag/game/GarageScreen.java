@@ -16,13 +16,16 @@ final class GarageScreen extends Base3DScreen {
     private int previewIndex;
     private String message = "";
     private float messageTime;
+    private float elapsed;
 
     GarageScreen(StreetDragGame game) {
         super(game);
-        world = new World3D(true);
+        world = null;
+        setBackdrop("images/ui/night-garage-backdrop.jpg", true);
         previewIndex = game.profile.selected;
         spec = game.profile.car();
         pbr = new PbrVehicleFleetRenderer(camera);
+        pbr.setSkyboxVisible(false);
         selectCurrentCar();
 
         camera.fieldOfView = 48f;
@@ -137,7 +140,7 @@ final class GarageScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if (fallbackCar != null) fallbackCar.render(batch, world.environment);
+        if (fallbackCar != null) fallbackCar.render(batch, renderEnvironment());
     }
 
     @Override void renderPbr(float delta) {
@@ -145,6 +148,10 @@ final class GarageScreen extends Base3DScreen {
     }
 
     @Override public void render(float delta) {
+        elapsed += Math.min(delta, .05f);
+        float yaw = (float)Math.sin(elapsed * .30f) * 8f;
+        pbr.setTransform(spec, 0f, 0f, 0f, yaw);
+        if (fallbackCar != null) fallbackCar.setTransform(0f, 0f, 0f, yaw);
         clear(.012f, .018f, .03f);
         renderWorld(delta);
         beginHud();

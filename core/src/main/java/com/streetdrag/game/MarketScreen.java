@@ -46,6 +46,7 @@ final class MarketScreen extends Base3DScreen {
     MarketScreen(StreetDragGame game, int initialTab, int initialCategory) {
         super(game);
         world = null;
+        setBackdrop("images/ui/city-hub-map.jpg", false);
         tab = Math.max(0, Math.min(2, initialTab));
         category = Math.max(0, Math.min(CATEGORIES.length - 1, initialCategory));
     }
@@ -151,7 +152,8 @@ final class MarketScreen extends Base3DScreen {
     @Override public void render(float delta) {
         clear(.055f,.075f,.14f);
         beginHud();
-        panel(0,0,1280,720,new Color(.055f,.075f,.14f,1));
+        drawBackdrop(.72f);
+        panel(0,0,1280,720,new Color(.035f,.055f,.12f,.62f));
         panel(0,640,1280,80,new Color(.10f,.115f,.22f,1));
         button(8,648,92,57,new Color(.72f,.88f,.97f,1));
         panel(0,635,200,5,new Color(.05f,.14f,.30f,1));

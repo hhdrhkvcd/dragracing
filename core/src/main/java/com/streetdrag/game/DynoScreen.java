@@ -24,12 +24,14 @@ final class DynoScreen extends Base3DScreen {
 
     DynoScreen(StreetDragGame game) {
         super(game);
-        world = new World3D(true);
+        world = null;
+        setBackdrop("images/ui/dyno-room.jpg", true);
         spec = game.profile.car();
         dyno = spec.newPhysics();
         dyno.setEngineMultiplier(game.profile.engineMultiplier() * game.profile.turboMultiplier());
         dyno.setInductionProfile(game.profile.turboStage(), game.profile.hasSupercharger());
         pbr = new PbrVehicleFleetRenderer(camera, spec);
+        pbr.setSkyboxVisible(false);
         fallback = pbr.hasModel(spec) ? null : new VehicleModel(spec);
         if (fallback != null) fallback.setTransform(0f, 0f, 0f, 0f);
         pbr.setTransform(spec, 0f, 0f, 0f, 0f);
@@ -90,7 +92,7 @@ final class DynoScreen extends Base3DScreen {
     }
 
     @Override void renderModels(ModelBatch batch) {
-        if (fallback != null) fallback.render(batch, world.environment);
+        if (fallback != null) fallback.render(batch, renderEnvironment());
     }
 
     @Override void renderPbr(float delta) {
