@@ -5,6 +5,8 @@ import com.badlogic.gdx.graphics.Cubemap;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.PerspectiveCamera;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g3d.Material;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.math.collision.BoundingBox;
 import com.badlogic.gdx.utils.Array;
@@ -17,6 +19,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 import net.mgsx.gltf.loaders.glb.GLBLoader;
+import net.mgsx.gltf.scene3d.attributes.PBRColorAttribute;
 import net.mgsx.gltf.scene3d.attributes.PBRCubemapAttribute;
 import net.mgsx.gltf.scene3d.attributes.PBRTextureAttribute;
 import net.mgsx.gltf.scene3d.lights.DirectionalShadowLight;
@@ -130,46 +133,56 @@ public final class PbrVehicleFleetRenderer implements Disposable {
         sceneManager.setSkyBox(skybox);
     }
 
+    /**
+     * Chooses the closest available body silhouette. These are shape classes,
+     * not badge-accurate replicas; the catalog paint is applied per vehicle.
+     */
     private String resolveModelFile(String id) {
         switch (id) {
-            case "audi_rs2": return "boxy-off-roader.glb";
-            case "audi_80": return "sport-sedan.glb";
-            case "bmw_m5_touring_g99": return "boxy-off-roader.glb";
-            case "audi_rs6_c7": return "boxy-off-roader.glb";
-            case "audi_rs6_c8": return "executive-sedan.glb";
-            case "amg_e63_w212": return "luxury-limousine.glb";
-            case "amg_e63_w213": return "luxury-limousine.glb";
-            case "amg_e63_s_estate_w213": return "boxy-off-roader.glb";
-            case "bmw_m3_touring_g81": return "executive-sedan.glb";
-            case "audi_rs4_avant": return "boxy-off-roader.glb";
-            case "subaru_22b": return "hot-hatchback.glb";
-            case "subaru_wrx_fox": return "sport-sedan.glb";
-            case "ford_focus_rs": return "hot-hatchback.glb";
-            case "porsche_911_gt3_rs": return "rear-engine-sports-coupe.glb";
-            case "bmw_m4_gt3": return "muscle-coupe.glb";
-            case "supra_mk4": return "grand-tourer.glb";
-            case "amg_c63_w204": return "executive-sedan.glb";
-            case "kia_rio": return "executive-sedan.glb";
-            case "solaris": return "sport-sedan.glb";
-            case "camry": return "luxury-limousine.glb";
-            case "gti": return "hot-hatchback.glb";
-            case "audi_rs6": return "sport-sedan.glb";
-            case "bmw_m3": return "executive-sedan.glb";
-            case "amg_e63": return "luxury-limousine.glb";
-            case "panamera": return "grand-tourer.glb";
-            case "wrx_sti": return "hot-hatchback.glb";
-            case "evo_ix": return "sport-sedan.glb";
-            case "gtr_r35": return "rear-engine-sports-coupe.glb";
-            case "supra_mk5": return "grand-tourer.glb";
-            case "911_turbo": return "rear-engine-sports-coupe.glb";
-            case "silvia_s15": return "muscle-coupe.glb";
-            case "bmw_m5": return "executive-sedan.glb";
+            // Estate/wagon silhouettes: closest tall-roof body available in the asset pack.
+            case "audi_rs2":
+            case "bmw_m5_touring_g99":
+            case "audi_rs6_c7":
+            case "audi_rs6_c8":
+            case "amg_e63_s_estate_w213":
+            case "bmw_m3_touring_g81":
+            case "audi_rs4_avant":
             case "stagea": return "boxy-off-roader.glb";
-            case "audi_rs7_c7": return "sport-sedan.glb";
-            case "audi_rs7_c8": return "electric-fastback.glb";
-            case "amg_gtr": return "mid-engine-supercar.glb";
+
+            case "audi_80":
+            case "solaris":
+            case "subaru_wrx_fox":
+            case "evo_ix":
+            case "audi_rs7_c7":
+            case "amg_c63_w204": return "sport-sedan.glb";
+
+            case "bmw_m5":
+            case "kia_rio":
+            case "camry":
+            case "amg_e63_w212":
+            case "amg_e63_w213":
+            case "bmw_m3": return "executive-sedan.glb";
+
+            case "audi_rs7_c8":
+            case "panamera": return "electric-fastback.glb";
+            case "gti":
+            case "subaru_22b":
+            case "ford_focus_rs":
+            case "wrx_sti": return "hot-hatchback.glb";
+
+            case "porsche_911_gt3_rs":
+            case "911_turbo": return "rear-engine-sports-coupe.glb";
+
+            case "gtr_r35":
+            case "silvia_s15":
+            case "bmw_m4_gt3": return "muscle-coupe.glb";
+
+            case "supra_mk4":
+            case "supra_mk5": return "grand-tourer.glb";
+            case "amg_gtr": return "grand-tourer.glb";
             case "luxury_suv": return "luxury-suv.glb";
             case "retro_city": return "retro-city-car.glb";
+            case "luxury_limousine": return "luxury-limousine.glb";
             default: return "sport-sedan.glb";
         }
     }
@@ -210,6 +223,16 @@ public final class PbrVehicleFleetRenderer implements Disposable {
         prepareVehicle(spec);
     }
 
+    /** Applies the catalog paint to exterior GLB materials while preserving their textures. */
+    private void applyVehiclePaint(Scene scene, Color paint) {
+        if (scene == null || paint == null) return;
+        for (Material material : scene.modelInstance.materials) {
+            if (material.id != null && material.id.startsWith("Paint")) {
+                material.set(PBRColorAttribute.createBaseColorFactor(new Color(paint)));
+            }
+        }
+    }
+
     private void loadVehicle(VehicleSpec spec) {
         String filename = resolveModelFile(spec.id);
         String path = "models/cars/" + filename;
@@ -223,6 +246,7 @@ public final class PbrVehicleFleetRenderer implements Disposable {
         try {
             asset = new GLBLoader().load(Gdx.files.internal(path));
             Scene scene = new Scene(asset.scene);
+            applyVehiclePaint(scene, spec.paint);
 
             BoundingBox bounds = new BoundingBox();
             scene.modelInstance.calculateBoundingBox(bounds);
