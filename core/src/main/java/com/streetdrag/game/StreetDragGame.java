@@ -32,7 +32,7 @@ public final class StreetDragGame extends Game {
         hudViewport = new FitViewport(HUD_W, HUD_H, hudCamera);
         hudViewport.update(Gdx.graphics.getWidth(), Gdx.graphics.getHeight(), true);
         profile = new Profile();
-        showMenu();
+        showDashboard();
     }
 
     private BitmapFont createUiFont() {

@@ -4,7 +4,7 @@ StreetDrag is an offline-first drag-racing game built with LibGDX for Android an
 
 ## Gameplay
 
-- Android-first, landscape 3D drag racing with a Russian-language city-services hub.
+- Android-first, landscape 3D drag racing. The app opens in an animated 3D night garage, with the city-services map one tap away.
 - Hub destinations link to the workshop, offline marketplace, garage, career and quick race.
 - Marketplace supports buy, sell, lots, favorites and local inventory across parts categories.
 - Quick drag races against a local AI rival.
