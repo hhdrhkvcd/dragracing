@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.g3d.ModelBatch;
 import com.badlogic.gdx.math.Vector2;
@@ -32,10 +33,14 @@ final class CityHubScreen extends Base3DScreen {
     private static final Color PALE = new Color(.80f,.89f,.96f,1f);
     private String notice = "";
     private float noticeTimer;
+    private float elapsed;
+    private final Texture mapBackground;
 
     CityHubScreen(StreetDragGame game) {
         super(game);
         world = null;
+        mapBackground = new Texture(Gdx.files.internal("images/ui/city-hub-map.jpg"));
+        mapBackground.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
     }
 
     @Override public void show() {
@@ -83,15 +88,17 @@ final class CityHubScreen extends Base3DScreen {
     @Override void renderModels(ModelBatch batch) { }
 
     @Override public void render(float delta) {
-        clear(.055f, .067f, .15f);
+        float frame = Math.min(delta, .05f);
+        elapsed += frame;
+        clear(.025f, .035f, .095f);
         beginHud();
-        panel(0, 0, 1280, 720, MAP_DARK);
+        drawMapBackground();
         drawMapTexture();
 
         for (int i = 0; i < TITLES.length; i++) drawServiceCard(i);
         drawHeader();
         if (noticeTimer > 0f) {
-            noticeTimer -= delta;
+            noticeTimer -= frame;
             panel(365, 83, 550, 44, new Color(.055f,.075f,.15f,.97f));
         }
 
@@ -104,6 +111,27 @@ final class CityHubScreen extends Base3DScreen {
         for (int i = 0; i < TITLES.length; i++) drawServiceLabels(i);
         if (noticeTimer > 0f) text(notice, 390, 99, .72f, Color.WHITE);
         endText();
+    }
+
+    private void drawMapBackground() {
+        float driftX = (float)Math.sin(elapsed * .075f) * 3f;
+        float driftY = (float)Math.cos(elapsed * .06f) * 1.7f;
+        game.uiBatch.begin();
+        game.uiBatch.setColor(.92f,.94f,1f,1f);
+        game.uiBatch.draw(mapBackground, -4f + driftX, -3f + driftY, 1288f, 726f);
+        game.uiBatch.setColor(Color.WHITE);
+        game.uiBatch.end();
+        // Cool vignette keeps the labels crisp while leaving the map visible.
+        panel(0, 0, 1280, 720, new Color(.025f,.04f,.12f,.38f));
+        // A restrained animated route sweep adds life without distracting from the services.
+        float sweep = (elapsed * 58f) % 1450f - 120f;
+        ShapeRenderer s = game.uiShapes;
+        s.begin(ShapeRenderer.ShapeType.Line);
+        s.setColor(.34f,.65f,1f,.23f);
+        s.line(sweep, 84f, sweep + 240f, 625f);
+        s.setColor(.68f,.47f,.25f,.16f);
+        s.line(1280f - sweep, 85f, 1020f - sweep, 620f);
+        s.end();
     }
 
     private void drawHeader() {
@@ -148,12 +176,19 @@ final class CityHubScreen extends Base3DScreen {
         panel(0, 0, 1280, 5, new Color(.25f,.40f,.72f,.34f));
     }
 
+    private float cardAppear(int index) {
+        float t = Math.max(0f, Math.min(1f, (elapsed - index * .045f) / .62f));
+        return t * t * (3f - 2f * t);
+    }
+
     private void drawServiceCard(int index) {
         float x = CARD_X[index % 4];
-        float y = CARD_Y[index / 4];
+        float appear = cardAppear(index);
+        float y = CARD_Y[index / 4] - (1f - appear) * 26f;
+        float pulse = .5f + .5f * (float)Math.sin(elapsed * 2.1f + index * .63f);
         Color tint = TINTS[index];
         Color shadow = new Color(.045f,.065f,.15f,.78f);
-        // Offset colored tile and dark caption rail.
+        // Offset layered tiles echo the illustrated service markers in the reference.
         panel(x + 2f, y + 20f, 225f, 62f, tint);
         panel(x + 6f, y + 16f, 218f, 59f,
             new Color(tint.r * .78f, tint.g * .78f, tint.b * .78f, .97f));
@@ -163,14 +198,21 @@ final class CityHubScreen extends Base3DScreen {
             TITLES[index].contains("\n") ? 40f : 27f, PALE);
         panel(x + 195f, y + 27f, 69f, 64f, new Color(.10f,.14f,.28f,.91f));
         panel(x + 198f, y + 30f, 63f, 59f, tint);
-        // Map pin and ring below each service.
+        // A slow traveling highlight makes the card feel illuminated, not flat.
+        float glintX = x + 8f + ((elapsed * 48f + index * 43f) % 210f);
+        panel(glintX, y + 78f, 18f, 2f, new Color(1f,1f,1f,.10f + pulse * .14f));
+        // Each location has a living map pin with a soft pulse ring.
         panel(x + 123f, y - 5f, 12f, 4f, new Color(.80f,.74f,.61f,.78f));
-        drawPin(x + 129f, y - 11f);
+        drawPin(x + 129f, y - 11f, pulse, tint);
         drawServiceIcon(index, x + 229f, y + 59f, tint);
     }
 
-    private void drawPin(float cx, float cy) {
+    private void drawPin(float cx, float cy, float pulse, Color tint) {
         ShapeRenderer s = game.uiShapes;
+        s.begin(ShapeRenderer.ShapeType.Line);
+        s.setColor(tint.r, tint.g, tint.b, .12f + pulse * .17f);
+        s.circle(cx, cy, 7f + pulse * 5f, 24);
+        s.end();
         s.begin(ShapeRenderer.ShapeType.Filled);
         s.setColor(.77f,.73f,.64f,.90f);
         s.circle(cx, cy, 5.5f, 20);
@@ -182,6 +224,11 @@ final class CityHubScreen extends Base3DScreen {
     /** Small crisp vector pictograms replace the old generic letter icons. */
     private void drawServiceIcon(int index, float cx, float cy, Color tint) {
         ShapeRenderer s = game.uiShapes;
+        float breathe = .5f + .5f * (float)Math.sin(elapsed * 2.4f + index * .7f);
+        s.begin(ShapeRenderer.ShapeType.Line);
+        s.setColor(tint.r, tint.g, tint.b, .18f + breathe * .18f);
+        s.circle(cx, cy, 30f + breathe * 2.5f, 32);
+        s.end();
         s.begin(ShapeRenderer.ShapeType.Filled);
         s.setColor(.12f,.16f,.30f,1f);
         s.circle(cx, cy, 29f, 32);
@@ -194,7 +241,7 @@ final class CityHubScreen extends Base3DScreen {
                 s.setColor(tint); s.circle(cx, cy, 7f, 20);
                 s.setColor(.16f,.20f,.32f,1); s.circle(cx, cy, 3f, 16);
                 for (int i=0;i<8;i++) {
-                    double a = Math.PI * i / 4.0;
+                    double a = Math.PI * i / 4.0 + elapsed * .65f;
                     float tx = cx + (float)Math.cos(a) * 18f;
                     float ty = cy + (float)Math.sin(a) * 18f;
                     s.rect(tx-3f,ty-3f,6f,6f);
@@ -205,7 +252,9 @@ final class CityHubScreen extends Base3DScreen {
                 s.setColor(.94f,.95f,.98f,1); s.rect(cx-2,cy-9,4,18); s.rect(cx-12,cy-1,24,3);
                 break;
             case 2: // wash car and bubbles
-                s.circle(cx-15,cy+14,4,14); s.circle(cx+15,cy+17,3,14); s.circle(cx+18,cy+7,2,12);
+                s.circle(cx-15,cy+14+(float)Math.sin(elapsed*2.5f)*2f,4,14);
+                s.circle(cx+15,cy+17+(float)Math.sin(elapsed*2.0f+1f)*3f,3,14);
+                s.circle(cx+18,cy+7+(float)Math.sin(elapsed*3f+2f)*2f,2,12);
                 s.rect(cx-20,cy-8,40,11); s.triangle(cx-15,cy+3,cx-7,cy+13,cx+10,cy+13);
                 s.triangle(cx+10,cy+13,cx+20,cy+3,cx+20,cy-8);
                 s.setColor(.16f,.20f,.32f,1); s.circle(cx-11,cy-8,4,14); s.circle(cx+11,cy-8,4,14);
@@ -214,6 +263,10 @@ final class CityHubScreen extends Base3DScreen {
                 s.rect(cx-16,cy+3,22,9); s.rect(cx+2,cy+5,12,5); s.rect(cx-12,cy-2,8,8);
                 s.setColor(tint); s.rect(cx-9,cy-15,14,12); s.setColor(.16f,.20f,.32f,1); s.rect(cx-7,cy-15,3,12);
                 s.setColor(.98f,.84f,.49f,1); s.circle(cx+19,cy+8,2,12); s.circle(cx+23,cy+12,1.5f,10);
+                float mist = (elapsed * 17f) % 9f;
+                s.setColor(tint.r,tint.g,tint.b,.72f - mist * .07f);
+                s.circle(cx+17+mist,cy+8+mist*.36f,Math.max(1f,2.8f-mist*.18f),12);
+                s.circle(cx+20+mist*.72f,cy+10+mist*.54f,Math.max(.8f,2.2f-mist*.14f),12);
                 break;
             case 4: // registration plate
                 s.rect(cx-20,cy-12,40,24); s.setColor(tint); s.rect(cx-16,cy-8,32,16);
@@ -261,10 +314,17 @@ final class CityHubScreen extends Base3DScreen {
 
     private void drawServiceLabels(int index) {
         float x = CARD_X[index % 4];
-        float y = CARD_Y[index / 4];
+        float appear = cardAppear(index);
+        float y = CARD_Y[index / 4] - (1f - appear) * 26f;
         boolean twoLines = TITLES[index].indexOf('\n') >= 0;
-        text(TITLES[index], x + 8f, y + (twoLines ? 48f : 44f), twoLines ? .60f : .63f,
-            new Color(.14f,.19f,.30f,1));
-        text(SUBTITLES[index], x + 8f, y + 9f, .49f, new Color(.68f,.76f,.91f,1));
+        float textAlpha = .42f + appear * .58f;
+        text(TITLES[index], x + 8f, y + (twoLines ? 58f : 44f), twoLines ? .58f : .63f,
+            new Color(.14f,.19f,.30f,textAlpha));
+        text(SUBTITLES[index], x + 8f, y + 9f, .49f, new Color(.68f,.76f,.91f,textAlpha));
+    }
+
+    @Override public void dispose() {
+        mapBackground.dispose();
+        super.dispose();
     }
 }
