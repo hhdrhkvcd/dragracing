@@ -29,6 +29,7 @@ final class RaceScreen extends Base3DScreen {
     RaceScreen(StreetDragGame game) {
         super(game);
         world = new World3D(false);
+        setBackdrop("images/ui/race-city-horizon.jpg", true);
         careerRace = game.profile.careerMode;
         careerEventIndex = game.profile.careerEvent;
         finishDistance = game.profile.raceDistance;
@@ -52,6 +53,7 @@ final class RaceScreen extends Base3DScreen {
         rival.setEngineMultiplier(careerRace ? .92f + careerEventIndex * .035f : 1.03f);
 
         pbr = new PbrVehicleFleetRenderer(camera, playerSpec, rivalSpec);
+        pbr.setSkyboxVisible(false);
         playerModel = pbr.hasModel(playerSpec) ? null : new VehicleModel(playerSpec);
         rivalModel = pbr.hasModel(rivalSpec) ? null : new VehicleModel(rivalSpec);
         camera.fieldOfView = 64f;
