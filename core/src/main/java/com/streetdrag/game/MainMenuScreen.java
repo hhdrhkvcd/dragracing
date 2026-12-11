@@ -11,7 +11,6 @@ import com.streetdrag.game.rendering.PbrVehicleFleetRenderer;
 /** Night-garage front end: car, live stats, quick tuning and race navigation. */
 final class MainMenuScreen extends Base3DScreen {
     private static final Color HEADER = new Color(.045f,.065f,.105f,.94f);
-    private static final Color GLASS = new Color(.012f,.022f,.04f,.82f);
     private static final Color BLUE = new Color(.08f,.22f,.39f,.98f);
     private static final Color BLUE_DARK = new Color(.055f,.11f,.21f,.98f);
     private static final Color GREEN = new Color(.035f,.36f,.20f,.98f);
@@ -24,7 +23,6 @@ final class MainMenuScreen extends Base3DScreen {
     private static final Color HUD_PANEL = new Color(.012f,.022f,.04f,.84f);
     private static final Color DISTANCE_PANEL = new Color(.025f,.05f,.09f,.78f);
     private static final Color DISTANCE_EDGE = new Color(.28f,.60f,.75f,.75f);
-    private static final Color BUTTON_HIGHLIGHT = new Color(.92f,.96f,1f,.30f);
     private static final Color BUTTON_ACCENT = new Color(.70f,.90f,1f,.70f);
     private static final Color ARROW_PANEL = new Color(.02f,.035f,.065f,.62f);
     private static final Color SOFT_WHITE = new Color(.83f,.90f,.97f,1f);
@@ -181,7 +179,7 @@ final class MainMenuScreen extends Base3DScreen {
         if (messageTime > 0f) messageTime -= delta;
         beginText();
         text("ГОРОД", 20, 667, .53f, BACK_ARROW);
-        text("‹", 49, 655, 1.25f, BACK_ARROW);
+        text("←", 49, 655, 1.25f, BACK_ARROW);
         text("STREET DRAG  /  3D GARAGE", 128, 689, 1.12f, WHITE);
         text(spec.name, 130, 660, .86f, CYAN);
         text("₽ " + String.format("%,d", game.profile.money).replace(',', ' '), 1014, 687, .93f, GOLD);
@@ -197,7 +195,7 @@ final class MainMenuScreen extends Base3DScreen {
         text((int)torque + " Н·М", 230, 506, .94f, WHITE);
         text("ПРИВОД  " + (spec.awd ? "AWD" : "RWD"), 45, 457, .70f, WHITE);
         text("ПОБЕДЫ  " + game.profile.careerWins, 230, 457, .70f, GOLD);
-        text("ДИСТАНЦИЯ  " + game.profile.raceDistance + " М  ▾", 486, 630, .75f, WHITE);
+        text("ДИСТАНЦИЯ  " + game.profile.raceDistance + " М  ↓", 486, 630, .75f, WHITE);
 
         text("МАШИНЫ  >", 60, 81, 1.1f, WHITE);
         text("АВТОСАЛОН И КОЛЛЕКЦИЯ", 59, 51, .62f, MUTED);
@@ -205,8 +203,8 @@ final class MainMenuScreen extends Base3DScreen {
         text("НАСТРОЙ МОЩНОСТЬ И ПОДВЕСКУ", 478, 51, .60f, MUTED);
         text("СТАРТ ЗАЕЗДА  >", 946, 81, 1.1f, WHITE);
         text("402 / 804 М  •  БЫСТРАЯ ГОНКА", 936, 51, .60f, RACE_CAPTION);
-        text("‹", 42, 364, 1.8f, WHITE);
-        text("›", 1213, 364, 1.8f, WHITE);
+        text("←", 42, 364, 1.8f, WHITE);
+        text("→", 1213, 364, 1.8f, WHITE);
         text("АВТОМОБИЛЬ  " + (game.profile.selected + 1) + " / " + VehicleSpec.ALL.length, 534, 198, .66f, MUTED);
         if (messageTime > 0f) text(message, 475, 568, .75f, GOLD);
         endText();
